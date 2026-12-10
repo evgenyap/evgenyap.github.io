@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проект SOWA | Евгений</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #faf9f6;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Шапка с кнопкой назад */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background-color: #1a1a1a;
+            color: #fff;
+            margin-bottom: 50px;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: #d4af37;
+            text-decoration: none;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: #fff;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 600;
+        }
+
+        /* Информация о проекте */
+        .project-info {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .project-info p {
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Галерея */
+        .gallery {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .project-item {
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        .project-item img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Кнопка скачивания */
+        .download-section {
+            text-align: center;
+            padding: 40px 20px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            margin-bottom: 80px;
+        }
+
+        .btn-download {
+            display: inline-block;
+            background-color: #1a1a1a;
+            color: #fff;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            margin-top: 20px;
+        }
+
+        .btn-download:hover {
+            background-color: #d4af37;
+            color: #1a1a1a;
+        }
+
+        /* Подвал */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            background-color: #1a1a1a;
+            color: #888;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <!-- Ссылка для возврата на главную -->
+        <a href="index.html" class="back-link">← Вернуться на главную</a>
+        <h1>Проект SOWA</h1>
+    </header>
+
+    <main class="container">
+        <div class="project-info">
+            <p><strong>Стиль:</strong> Современный стиль с элементами индустриального направления.<br>
+            <strong>Дизайнеры:</strong> Петрова Е.А., Власьева Н.В.</p>
+        </div>
+
+        <!-- Сама галерея с картинками -->
+        <div class="gallery">
+            <div class="project-item">
+                <img src="images/S1.jpg" alt="Проект SOWA - страница 1">
+            </div>
+            <div class="project-item">
+                <img src="images/S2.jpg" alt="Проект SOWA - страница 2">
+            </div>
+            <div class="project-item">
+                <img src="images/S3.jpg" alt="Проект SOWA - страница 3">
+            </div>
+            <div class="project-item">
+                <img src="images/S4.jpg" alt="Проект SOWA - страница 4">
+            </div>
+        </div>
+
+        <!-- Блок для скачивания PDF -->
+        <div class="download-section">
+            <h3 style="font-family: 'Playfair Display', serif;">Хотите посмотреть оригинал?</h3>
+            <p style="color: #666;">Скачайте полное портфолио проекта в формате PDF</p>
+            <!-- Ссылка на PDF файл. Он должен лежать в папке images -->
+            <a href="images/sowa.pdf" class="btn-download" download>Скачать PDF проекта</a>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2024 Евгений. Все права защищены.</p>
+    </footer>
+
+</body>
+</html>
