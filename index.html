@@ -14,18 +14,19 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         a, button, .project-item { cursor: pointer; }
         body { cursor: default; }
-
+        
         :root { --bg: #F6F5F2; --text: #1A1A1A; --muted: #7A7570; --accent: #C29B6C; --border: rgba(0,0,0,0.08); --font-main: 'Manrope', sans-serif; --font-serif: 'Playfair Display', serif; }
         html { scroll-behavior: auto; overscroll-behavior-y: none; }
         ::-webkit-scrollbar { width: 0px; }
-
+        
         body { background-color: var(--bg); color: var(--text); font-family: var(--font-main); overflow-x: hidden; -webkit-font-smoothing: antialiased; overscroll-behavior-y: none; user-select: none; }
-
+        
         body::before {
             content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; opacity: 0.03;
             background-image: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
         }
 
+        /* КЛАССИЧЕСКАЯ ШТОРКА (FADE) */
         .page-transition-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: var(--bg); z-index: 9999999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
 
         .toast { position: fixed; bottom: 30px; left: 50%; transform: translate(-50%, 100px); background-color: #2A2724; color: #D8D3CB; padding: 15px 30px; border-radius: 50px; font-size: 0.85rem; letter-spacing: 1px; opacity: 0; transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 10002; box-shadow: 0 10px 30px rgba(0,0,0,0.2); pointer-events: none; }
@@ -57,19 +58,19 @@
         .project-item:nth-child(1) { grid-column: span 7; }
         .project-item:nth-child(2) { grid-column: span 5; }
         .project-item:nth-child(3) { grid-column: 3 / span 8; }
-
-        .project-item { position: relative; text-decoration: none; color: var(--text); display: flex; flex-direction: column; gap: 20px; }
+        
+        .project-item { position: relative; text-decoration: none; color: var(--text); display: flex; flex-direction: column; gap: 20px; opacity: 0; transform: translateY(10px); } /* Уменьшили сдвиг, чтобы быстрее вставали на место */
 
         .project-image { width: 100%; border-radius: 6px; overflow: hidden; position: relative; background-color: #EBE9E4; }
         .project-item:nth-child(1) .project-image { height: 65vh; }
         .project-item:nth-child(2) .project-image { height: 80vh; }
         .project-item:nth-child(3) .project-image { height: 55vh; }
-
+        
         .project-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1); -webkit-user-drag: none; }
         .crop-sowa { object-position: center; transform: scale(1.05); }
         .crop-shoes { object-position: center; transform: scale(1.05); }
         .crop-flat { object-position: center; transform: scale(1.05); }
-
+        
         .glass-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(0px); opacity: 0; transition: all 0.4s ease; z-index: 2; }
         .project-image:hover .glass-overlay { opacity: 1; backdrop-filter: blur(8px); }
         .project-image:hover .crop-sowa { transform: scale(1.1); }
@@ -88,21 +89,6 @@
         .footer-btn { display: inline-block; background-color: transparent; color: var(--text); border: 1px solid var(--border); padding: 15px 40px; border-radius: 50px; font-family: var(--font-main); font-size: 0.85rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; transition: all 0.3s ease; }
         .footer-btn:hover { background-color: var(--text); color: var(--bg); border-color: var(--text); }
         .footer-bottom { width: 100%; max-width: 1400px; display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; padding-top: 30px; border-top: 1px solid var(--border); }
-
-        /* --- ПЛАВНОЕ ПОЯВЛЕНИЕ ПРИ СКРОЛЛЕ --- */
-        /* Убрали will-change — он создавал лишние GPU-слои, которые тормозили композитор при остановке скролла */
-        .reveal-on-scroll {
-            opacity: 0;
-            transform: translateY(40px);
-            transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-                        transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        }
-        .reveal-on-scroll.is-visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
-        .reveal-on-scroll.delay-100 { transition-delay: 0.1s; }
-        .reveal-on-scroll.delay-200 { transition-delay: 0.2s; }
 
         @media (max-width: 1024px) {
             .navbar { mix-blend-mode: normal; background: var(--bg); color: var(--text); border-bottom: 1px solid var(--border); padding: 20px 5vw;}
@@ -123,6 +109,7 @@
     </style>
 </head>
 <body>
+    <!-- Единая шторка вместо полос -->
     <div class="page-transition-overlay" id="transitionOverlay"></div>
     <div class="toast" id="toast">Скопировано!</div>
 
@@ -146,10 +133,10 @@
     </header>
 
     <section id="about" class="about-section">
-        <div class="about-image reveal-on-scroll">
+        <div class="about-image">
             <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=1000&auto=format&fit=crop" alt="Петрова Евгения">
         </div>
-        <div class="about-content reveal-on-scroll delay-100">
+        <div class="about-content">
             <h2>Обо мне</h2>
             <p>Меня зовут <strong>Петрова Евгения</strong>. Я дизайнер интерьера с профильным образованием. В своей работе я сочетаю эстетику, функциональность и внимание к деталям.</p>
             <p>Разрабатываю концепции, планировочные решения и 3D-визуализации для коммерческих и жилых пространств. Ищу команду или студию, где смогу применить свои навыки, расти профессионально и создавать действительно красивые проекты.</p>
@@ -157,21 +144,21 @@
     </section>
 
     <section id="projects" class="gallery-grid">
-        <a href="project3.html" class="project-item reveal-on-scroll" draggable="false">
+        <a href="project3.html" class="project-item" draggable="false">
             <div class="project-image"><div class="glass-overlay"></div><img src="images/house3.png" alt="Квартира" class="crop-flat" draggable="false"></div>
             <div class="project-info"><h2 class="project-title">Однокомнатная квартира</h2><span class="project-meta">Жилой / 2026</span></div>
         </a>
-        <a href="project2.html" class="project-item reveal-on-scroll delay-100" draggable="false">
+        <a href="project2.html" class="project-item" draggable="false">
             <div class="project-image"><div class="glass-overlay"></div><img src="images/shoe2.png" alt="Обувь" class="crop-shoes" draggable="false"></div>
             <div class="project-info"><h2 class="project-title">Магазин обуви</h2><span class="project-meta">Коммерческий / 2024</span></div>
         </a>
-        <a href="sowa.html" class="project-item reveal-on-scroll delay-200" draggable="false">
+        <a href="sowa.html" class="project-item" draggable="false">
             <div class="project-image"><div class="glass-overlay"></div><img src="images/sowa1.png" alt="SOWA" class="crop-sowa" draggable="false"></div>
             <div class="project-info"><h2 class="project-title">Кафе SOWA</h2><span class="project-meta">Коммерческий / 2024</span></div>
         </a>
     </section>
 
-    <footer id="contact" class="reveal-on-scroll">
+    <footer id="contact">
         <h2 class="footer-title">Готова усилить<br><span>вашу команду</span></h2>
         <div class="footer-links">
             <button id="copyEmailBtn" class="footer-btn">Email</button>
@@ -184,36 +171,17 @@
     </footer>
 
     <script>
-        // 1. АНИМАЦИЯ ЗАГРУЗКИ (Только для Hero-секции, чтобы не конфликтовать со скроллом)
+        // 1. АНИМАЦИЯ ЗАГРУЗКИ (Ускоренная)
         const tl = gsap.timeline();
         tl.to(".first-name", { y: 0, duration: 0.8, ease: "power4.out", delay: 0.1 })
           .to(".last-name", { y: 0, duration: 1, ease: "power4.out" }, "-=0.6")
-          .to(".hero-desc", { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, "-=0.6");
+          .to(".hero-desc", { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, "-=0.6")
+          .to(".project-item", { opacity: 1, y: 0, duration: 0.5, stagger: 0.05, ease: "power2.out" }, "-=0.6"); // Быстрое появление
 
         // 2. ПЛАВНЫЙ СКРОЛЛ
-        // lerp: 0.1 — оптимальный баланс между плавностью и скоростью остановки.
-        // При 0.08 Lenis слишком долго "досчитывает" до финальной позиции,
-        // из-за субпиксельного округления координат возникает дрожание при остановке.
-        const lenis = new Lenis({
-            lerp: 0.1,
-            wheelMultiplier: 1,
-            touchMultiplier: 1.5,
-            smoothWheel: true,
-            smoothTouch: false
-        });
-
-        function raf(time) {
-            lenis.raf(time);
-            requestAnimationFrame(raf);
-        }
+        const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, syncTouch: true });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
         requestAnimationFrame(raf);
-
-        // Принудительная остановка, когда скролл почти достиг цели (убирает микро-дрожание)
-        lenis.on('scroll', () => {
-            if (Math.abs(lenis.velocity) < 0.01) {
-                lenis.stop();
-            }
-        });
 
         document.querySelectorAll('.nav-links a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
@@ -227,13 +195,13 @@
         // 3. КЛАССИЧЕСКИЙ ПЕРЕХОД (FADE)
         const overlay = document.getElementById('transitionOverlay');
         const projectItems = document.querySelectorAll('.project-item');
-
+        
         projectItems.forEach(item => {
             item.addEventListener('click', (e) => {
-                e.preventDefault();
+                e.preventDefault(); 
                 const targetUrl = item.getAttribute('href');
-                overlay.style.opacity = '1';
-                setTimeout(() => { window.location.href = targetUrl; }, 300);
+                overlay.style.opacity = '1'; // Плавно перекрываем экран
+                setTimeout(() => { window.location.href = targetUrl; }, 300); // Переходим
             });
         });
 
@@ -251,21 +219,6 @@
         }
         copyEmailBtn.addEventListener('click', () => navigator.clipboard.writeText(email).then(() => showToast("Email скопирован!")));
         copyTgBtn.addEventListener('click', () => navigator.clipboard.writeText(telegram).then(() => showToast("Telegram скопирован!")));
-
-        // 5. ПЛАВНОЕ ПОЯВЛЕНИЕ ЭЛЕМЕНТОВ ПРИ СКРОЛЛЕ
-        const revealElements = document.querySelectorAll('.reveal-on-scroll');
-        const revealObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    revealObserver.unobserve(entry.target); // Анимируем только один раз для производительности
-                }
-            });
-        }, {
-            threshold: 0.15,
-            rootMargin: '0px 0px -50px 0px'
-        });
-        revealElements.forEach(el => revealObserver.observe(el));
     </script>
 </body>
 </html>
