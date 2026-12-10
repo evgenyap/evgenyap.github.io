@@ -13,20 +13,30 @@
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         a, button, .project-item { cursor: pointer; }
-        body { cursor: default; }
         
         :root { --bg: #F6F5F2; --text: #1A1A1A; --muted: #7A7570; --accent: #C29B6C; --border: rgba(0,0,0,0.08); --font-main: 'Manrope', sans-serif; --font-serif: 'Playfair Display', serif; }
-        html { scroll-behavior: auto; overscroll-behavior-y: none; }
+        
+        html { 
+            scroll-behavior: auto; 
+            /* ИСПРАВЛЕНИЕ 1: Убрали overscroll-behavior, который ломал скролл в Safari */
+        }
         ::-webkit-scrollbar { width: 0px; }
         
-        body { background-color: var(--bg); color: var(--text); font-family: var(--font-main); overflow-x: hidden; -webkit-font-smoothing: antialiased; overscroll-behavior-y: none; user-select: none; }
+        body { 
+            background-color: var(--bg); 
+            color: var(--text); 
+            font-family: var(--font-main); 
+            overflow-x: hidden; 
+            -webkit-font-smoothing: antialiased; 
+            /* ИСПРАВЛЕНИЕ 2: Убрали user-select: none (он блокировал клики в Safari) и добавили поддержку инерции тачпада Mac */
+            -webkit-overflow-scrolling: touch; 
+        }
         
         body::before {
             content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; opacity: 0.03;
             background-image: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
         }
 
-        /* КЛАССИЧЕСКАЯ ШТОРКА (FADE) */
         .page-transition-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background-color: var(--bg); z-index: 9999999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
 
         .toast { position: fixed; bottom: 30px; left: 50%; transform: translate(-50%, 100px); background-color: #2A2724; color: #D8D3CB; padding: 15px 30px; border-radius: 50px; font-size: 0.85rem; letter-spacing: 1px; opacity: 0; transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); z-index: 10002; box-shadow: 0 10px 30px rgba(0,0,0,0.2); pointer-events: none; }
@@ -59,7 +69,7 @@
         .project-item:nth-child(2) { grid-column: span 5; }
         .project-item:nth-child(3) { grid-column: 3 / span 8; }
         
-        .project-item { position: relative; text-decoration: none; color: var(--text); display: flex; flex-direction: column; gap: 20px; opacity: 0; transform: translateY(10px); } /* Уменьшили сдвиг, чтобы быстрее вставали на место */
+        .project-item { position: relative; text-decoration: none; color: var(--text); display: flex; flex-direction: column; gap: 20px; opacity: 0; transform: translateY(10px); pointer-events: auto; }
 
         .project-image { width: 100%; border-radius: 6px; overflow: hidden; position: relative; background-color: #EBE9E4; }
         .project-item:nth-child(1) .project-image { height: 65vh; }
@@ -71,7 +81,8 @@
         .crop-shoes { object-position: center; transform: scale(1.05); }
         .crop-flat { object-position: center; transform: scale(1.05); }
         
-        .glass-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(0px); opacity: 0; transition: all 0.4s ease; z-index: 2; }
+        /* ИСПРАВЛЕНИЕ 3: Добавили pointer-events: none, чтобы невидимый слой не перехватывал клики в Safari */
+        .glass-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(0px); opacity: 0; transition: all 0.4s ease; z-index: 2; pointer-events: none; }
         .project-image:hover .glass-overlay { opacity: 1; backdrop-filter: blur(8px); }
         .project-image:hover .crop-sowa { transform: scale(1.1); }
         .project-image:hover .crop-shoes { transform: scale(1.1); }
@@ -86,7 +97,7 @@
         .footer-title { font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 200; line-height: 1.2; letter-spacing: 0.05em; text-align: center; margin-bottom: 50px; color: var(--text); }
         .footer-title span { font-family: var(--font-serif); font-style: italic; color: var(--accent); }
         .footer-links { display: flex; justify-content: center; gap: 20px; margin-bottom: 100px; }
-        .footer-btn { display: inline-block; background-color: transparent; color: var(--text); border: 1px solid var(--border); padding: 15px 40px; border-radius: 50px; font-family: var(--font-main); font-size: 0.85rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; transition: all 0.3s ease; }
+        .footer-btn { display: inline-block; background-color: transparent; color: var(--text); border: 1px solid var(--border); padding: 15px 40px; border-radius: 50px; font-family: var(--font-main); font-size: 0.85rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; transition: all 0.3s ease; pointer-events: auto; }
         .footer-btn:hover { background-color: var(--text); color: var(--bg); border-color: var(--text); }
         .footer-bottom { width: 100%; max-width: 1400px; display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; padding-top: 30px; border-top: 1px solid var(--border); }
 
@@ -109,7 +120,6 @@
     </style>
 </head>
 <body>
-    <!-- Единая шторка вместо полос -->
     <div class="page-transition-overlay" id="transitionOverlay"></div>
     <div class="toast" id="toast">Скопировано!</div>
 
@@ -171,15 +181,22 @@
     </footer>
 
     <script>
-        // 1. АНИМАЦИЯ ЗАГРУЗКИ (Ускоренная)
+        // 1. АНИМАЦИЯ ЗАГРУЗКИ
         const tl = gsap.timeline();
         tl.to(".first-name", { y: 0, duration: 0.8, ease: "power4.out", delay: 0.1 })
           .to(".last-name", { y: 0, duration: 1, ease: "power4.out" }, "-=0.6")
           .to(".hero-desc", { opacity: 1, y: 0, duration: 0.8, ease: "power3.out" }, "-=0.6")
-          .to(".project-item", { opacity: 1, y: 0, duration: 0.5, stagger: 0.05, ease: "power2.out" }, "-=0.6"); // Быстрое появление
+          .to(".project-item", { opacity: 1, y: 0, duration: 0.5, stagger: 0.05, ease: "power2.out" }, "-=0.6");
 
-        // 2. ПЛАВНЫЙ СКРОЛЛ
-        const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, syncTouch: true });
+        // 2. ПЛАВНЫЙ СКРОЛЛ (ИСПРАВЛЕНИЕ 4: улучшены настройки для тачпада Mac)
+        const lenis = new Lenis({ 
+            lerp: 0.1, 
+            wheelMultiplier: 1, 
+            smoothWheel: true, 
+            syncTouch: true,
+            touchMultiplier: 2, // Критично для инерции на Mac
+            infinite: false
+        });
         function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
         requestAnimationFrame(raf);
 
@@ -200,8 +217,8 @@
             item.addEventListener('click', (e) => {
                 e.preventDefault(); 
                 const targetUrl = item.getAttribute('href');
-                overlay.style.opacity = '1'; // Плавно перекрываем экран
-                setTimeout(() => { window.location.href = targetUrl; }, 300); // Переходим
+                overlay.style.opacity = '1';
+                setTimeout(() => { window.location.href = targetUrl; }, 300);
             });
         });
 
