@@ -3,7 +3,6 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include "chibi_sprites.h"
 
 // LILYGO T-Display-S3, standard (non-touch) version.
 // Pin map and parallel display setup follow the official LilyGO example.
@@ -324,13 +323,13 @@ void textAt(int16_t x, int16_t y, const char *text,
 void drawBubble() {
   if ((int32_t)(millis() - speechUntil) >= 0) return;
 
-  gfx->fillRoundRect(8, 4, 157, 22, 6, C_WHITE);
-  gfx->drawRoundRect(8, 4, 157, 22, 6, C_PINK);
-  gfx->fillTriangle(145, 25, 155, 25, 150, 30, C_WHITE);
+  gfx->fillRoundRect(174, 5, 140, 27, 7, C_WHITE);
+  gfx->drawRoundRect(174, 5, 140, 27, 7, C_PINK);
+  gfx->fillTriangle(222, 31, 232, 31, 226, 38, C_WHITE);
 
   gfx->setTextSize(1);
   gfx->setTextColor(C_INK, C_WHITE);
-  gfx->setCursor(15, 11);
+  gfx->setCursor(182, 15);
   gfx->print(speech);
 }
 
@@ -397,60 +396,274 @@ void drawTimerPanel() {
   gfx->print("B: start/pause  hold: stop");
 }
 
-// Pixel-art chibi sprite renderer. The original sprite sheet is decoded once
-// at boot, then each 64x80 frame is expanded 2x with nearest-neighbour scaling.
-static constexpr uint16_t CHIBI_SCREEN_W = CHIBI_FRAME_W * 2;
-static constexpr uint16_t CHIBI_SCREEN_H = CHIBI_FRAME_H * 2;
-static uint16_t chibiCanvas[CHIBI_SCREEN_W * CHIBI_SCREEN_H];
-static bool chibiSpritesReady = false;
-static uint8_t chibiCurrentFrame = 255;
+// Pixel-art character renderer. The source canvas is 48x64 pixels;
+// each art pixel is expanded to a crisp 2x2 block for the 320x170 LCD.
+static constexpr uint16_t CHIBI_TRANSPARENT = 0xF81F;
+static uint16_t chibiCanvas[96 * 128];
 
-void drawGirl(Pose pose, uint32_t now) {
-  if (!chibiSpritesReady) return;
+void chibiPixel(int x, int y, uint16_t color) {
+  if (x < 0 || x >= 48 || y < 0 || y >= 64) return;
+  const int xx = x * 2;
+  const int yy = y * 2;
+  chibiCanvas[yy * 96 + xx] = color;
+  chibiCanvas[yy * 96 + xx + 1] = color;
+  chibiCanvas[(yy + 1) * 96 + xx] = color;
+  chibiCanvas[(yy + 1) * 96 + xx + 1] = color;
+}
 
-  uint8_t frame = 0;
-  switch (pose) {
-    case POSE_WAVE: frame = 1; break;
-    case POSE_STUDY: frame = 2; break;
-    case POSE_RUN: frame = ((now / 150UL) & 1) ? 3 : 4; break;
-    case POSE_LOOK: frame = 5; break;
-    case POSE_CHEER: frame = 7; break;
-    case POSE_STRETCH: frame = 8; break;
-    case POSE_REST: frame = 9; break;
-    case POSE_IDLE: frame = ((now % 5500UL) < 150UL) ? 6 : 0; break;
-    default: frame = 0; break;
+void chibiRect(int x, int y, int w, int h, uint16_t color) {
+  for (int yy = y; yy < y + h; ++yy)
+    for (int xx = x; xx < x + w; ++xx)
+      chibiPixel(xx, yy, color);
+}
+
+void chibiLine(int x0, int y0, int x1, int y1, uint16_t color) {
+  const int dx = abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+  const int dy = -abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+  int err = dx + dy;
+  while (true) {
+    chibiPixel(x0, y0, color);
+    if (x0 == x1 && y0 == y1) break;
+    const int e2 = 2 * err;
+    if (e2 >= dy) { err += dy; x0 += sx; }
+    if (e2 <= dx) { err += dx; y0 += sy; }
+  }
+}
+
+void drawGirl(int baseX, int topY, Pose pose, uint32_t now) {
+  const uint16_t O = rgb(28, 17, 26);
+  const uint16_t O2 = rgb(53, 30, 43);
+  const uint16_t HD = rgb(119, 76, 57);
+  const uint16_t HS = rgb(169, 117, 67);
+  const uint16_t H = rgb(222, 177, 105);
+  const uint16_t HL = rgb(250, 220, 151);
+  const uint16_t HG = rgb(255, 244, 208);
+  const uint16_t SK = rgb(255, 222, 207);
+  const uint16_t SKS = rgb(238, 151, 145);
+  const uint16_t BL = rgb(246, 119, 143);
+  const uint16_t ED = rgb(41, 22, 32);
+  const uint16_t EG = rgb(83, 163, 111);
+  const uint16_t EGD = rgb(39, 93, 66);
+  const uint16_t EW = rgb(255, 250, 242);
+  const uint16_t RD = rgb(49, 21, 37);
+  const uint16_t R = rgb(105, 37, 58);
+  const uint16_t RL = rgb(162, 62, 78);
+  const uint16_t SH = rgb(255, 244, 231);
+  const uint16_t SHD = rgb(173, 190, 207);
+  const uint16_t SHOE = rgb(45, 30, 44);
+  const uint16_t TABLET = rgb(57, 49, 68);
+  const uint16_t TABLETL = rgb(146, 171, 192);
+  const uint16_t MUG = rgb(255, 244, 230);
+  const uint16_t STEAM = rgb(236, 188, 190);
+  const uint16_t SPARK = rgb(255, 222, 139);
+
+  const int screenX = baseX - 48;
+  const int screenY = topY - 5;
+  const int bob = (int)(sin((double)now / 270.0) * 1.0);
+  const int run = (pose == POSE_RUN) ? (int)(sin((double)now / 180.0) * 3.0) : 0;
+  const int wave = (pose == POSE_WAVE) ? (int)(sin((double)now / 85.0) * 2.0) : 0;
+
+  // Clear the transparent canvas.
+  for (int i = 0; i < 96 * 128; ++i) chibiCanvas[i] = CHIBI_TRANSPARENT;
+
+  // Ground shadow and back silhouette of the blonde bob.
+  if (pose != POSE_STUDY && pose != POSE_LOOK && pose != POSE_REST)
+    chibiRect(11 + run, 60, 27, 2, rgb(87, 60, 67));
+
+  chibiRect(18 + run, 4 + bob, 12, 3, O);
+  chibiRect(13 + run, 7 + bob, 22, 4, O);
+  chibiRect(10 + run, 11 + bob, 28, 5, O);
+  chibiRect(8 + run, 16 + bob, 32, 19, O);
+  chibiRect(9 + run, 34 + bob, 30, 9, O);
+  chibiRect(13 + run, 41 + bob, 22, 6, O);
+
+  chibiRect(19 + run, 5 + bob, 10, 2, HS);
+  chibiRect(14 + run, 8 + bob, 20, 3, HS);
+  chibiRect(11 + run, 12 + bob, 26, 4, H);
+  chibiRect(9 + run, 17 + bob, 30, 17, H);
+  chibiRect(10 + run, 34 + bob, 28, 8, HS);
+  chibiRect(14 + run, 41 + bob, 20, 4, HD);
+
+  // Pixel clusters and bright strands in the crown.
+  chibiRect(17 + run, 8 + bob, 5, 2, HL);
+  chibiRect(21 + run, 6 + bob, 5, 2, HG);
+  chibiRect(27 + run, 8 + bob, 4, 2, HL);
+  chibiRect(14 + run, 12 + bob, 3, 3, H);
+  chibiRect(31 + run, 13 + bob, 4, 2, HG);
+  chibiRect(10 + run, 24 + bob, 2, 8, HD);
+  chibiRect(37 + run, 23 + bob, 2, 9, HD);
+  chibiLine(13 + run, 18 + bob, 11 + run, 28 + bob, O2);
+  chibiLine(36 + run, 18 + bob, 39 + run, 29 + bob, O2);
+
+  // Tiny neck and dark burgundy outfit with white collar.
+  chibiRect(21 + run, 37 + bob, 6, 6, O);
+  chibiRect(22 + run, 38 + bob, 4, 5, SK);
+  chibiRect(14 + run, 42 + bob, 20, 15, O);
+  chibiRect(15 + run, 43 + bob, 18, 12, R);
+  chibiRect(18 + run, 46 + bob, 12, 9, RD);
+  chibiRect(20 + run, 49 + bob, 8, 8, R);
+  chibiRect(21 + run, 51 + bob, 2, 3, RL);
+  chibiRect(25 + run, 51 + bob, 2, 3, RL);
+  chibiRect(20 + run, 57, 4, 4, SHOE);
+  chibiRect(25 + run, 57, 4, 4, SHOE);
+  chibiRect(18 + run, 60, 6, 2, O);
+  chibiRect(24 + run, 60, 6, 2, O);
+  chibiRect(20 + run, 40 + bob, 8, 2, SH);
+  chibiLine(20 + run, 40 + bob, 24 + run, 45 + bob, O2);
+  chibiLine(28 + run, 40 + bob, 24 + run, 45 + bob, O2);
+  chibiRect(22 + run, 45 + bob, 4, 4, SH);
+  chibiRect(23 + run, 47 + bob, 2, 4, rgb(79, 45, 70));
+
+  // Arms are different silhouettes for each action.
+  if (pose == POSE_WAVE) {
+    chibiLine(17 + run, 45 + bob, 13 + run, 50 + bob, O);
+    chibiLine(17 + run, 45 + bob, 13 + run, 50 + bob, R);
+    chibiLine(31 + run, 44 + bob, 36 + run, 35 + bob, O);
+    chibiLine(36 + run, 35 + bob, 39 + run, 23 + bob - wave, O);
+    chibiLine(31 + run, 44 + bob, 36 + run, 35 + bob, RL);
+    chibiLine(36 + run, 35 + bob, 39 + run, 23 + bob - wave, RL);
+    chibiRect(37 + run, 19 + bob - wave, 6, 7, SK);
+    chibiRect(38 + run, 18 + bob - wave, 3, 2, SK);
+    chibiRect(40 + run, 22 + bob - wave, 1, 2, HG);
+  } else if (pose == POSE_CHEER) {
+    chibiLine(17 + run, 44 + bob, 11 + run, 32 + bob, O);
+    chibiLine(17 + run, 44 + bob, 11 + run, 32 + bob, R);
+    chibiLine(31 + run, 44 + bob, 37 + run, 32 + bob, O);
+    chibiLine(31 + run, 44 + bob, 37 + run, 32 + bob, RL);
+    chibiRect(8 + run, 28 + bob, 6, 6, SK);
+    chibiRect(34 + run, 28 + bob, 6, 6, SK);
+  } else if (pose == POSE_STRETCH) {
+    chibiLine(18 + run, 44 + bob, 14 + run, 29 + bob, O);
+    chibiLine(18 + run, 44 + bob, 14 + run, 29 + bob, R);
+    chibiLine(30 + run, 44 + bob, 34 + run, 29 + bob, O);
+    chibiLine(30 + run, 44 + bob, 34 + run, 29 + bob, RL);
+    chibiRect(11 + run, 25 + bob, 6, 6, SK);
+    chibiRect(31 + run, 25 + bob, 6, 6, SK);
+  } else if (pose == POSE_STUDY || pose == POSE_LOOK) {
+    chibiLine(17 + run, 45 + bob, 19 + run, 52 + bob, O);
+    chibiLine(17 + run, 45 + bob, 19 + run, 52 + bob, R);
+    chibiLine(31 + run, 45 + bob, 29 + run, 52 + bob, O);
+    chibiLine(31 + run, 45 + bob, 29 + run, 52 + bob, RL);
+    chibiRect(18 + run, 50 + bob, 4, 4, SK);
+    chibiRect(27 + run, 50 + bob, 4, 4, SK);
+  } else if (pose == POSE_RUN) {
+    chibiLine(17 + run, 45 + bob, 10 + run, 49 + bob, O);
+    chibiLine(17 + run, 45 + bob, 10 + run, 49 + bob, RL);
+    chibiLine(31 + run, 44 + bob, 38 + run, 40 + bob, O);
+    chibiLine(31 + run, 44 + bob, 38 + run, 40 + bob, R);
+    chibiLine(20 + run, 56, 13 + run, 60, O);
+    chibiLine(20 + run, 56, 13 + run, 60, SHOE);
+    chibiLine(27 + run, 56, 35 + run, 59, O);
+    chibiLine(27 + run, 56, 35 + run, 59, SHOE);
+  } else {
+    chibiLine(17 + run, 45 + bob, 13 + run, 52 + bob, O);
+    chibiLine(17 + run, 45 + bob, 13 + run, 52 + bob, R);
+    chibiLine(31 + run, 45 + bob, 35 + run, 52 + bob, O);
+    chibiLine(31 + run, 45 + bob, 35 + run, 52 + bob, R);
   }
 
-  if (frame != chibiCurrentFrame) {
-    const size_t frameOffset = (size_t)frame * CHIBI_FRAME_BYTES;
-    for (uint16_t i = 0; i < CHIBI_FRAME_PIXELS; ++i) {
-      const uint8_t packedByte = CHIBI_PACKED[frameOffset + (i >> 1)];
-      const uint8_t paletteIndex = (i & 1) ? (packedByte & 0x0F) : (packedByte >> 4);
-      const uint16_t color = (paletteIndex == 15)
-          ? CHIBI_TRANSPARENT
-          : pgm_read_word(&CHIBI_PALETTE[paletteIndex]);
+  // Face outline and soft skin shading.
+  chibiRect(13 + run, 13 + bob, 22, 26, O);
+  chibiRect(14 + run, 14 + bob, 20, 24, SK);
+  chibiRect(15 + run, 15 + bob, 18, 22, SK);
+  chibiRect(14 + run, 31 + bob, 20, 5, SKS);
+  chibiRect(17 + run, 35 + bob, 14, 4, SK);
+  chibiRect(14 + run, 31 + bob, 4, 3, BL);
+  chibiRect(30 + run, 31 + bob, 4, 3, BL);
+  chibiRect(17 + run, 17 + bob, 4, 2, rgb(255, 239, 227));
 
-      const uint16_t x = i % CHIBI_FRAME_W;
-      const uint16_t y = i / CHIBI_FRAME_W;
-      const uint16_t dx = x * 2;
-      const uint16_t dy = y * 2;
-      const uint32_t dst = (uint32_t)dy * CHIBI_SCREEN_W + dx;
-      chibiCanvas[dst] = color;
-      chibiCanvas[dst + 1] = color;
-      chibiCanvas[dst + CHIBI_SCREEN_W] = color;
-      chibiCanvas[dst + CHIBI_SCREEN_W + 1] = color;
-    }
-    chibiCurrentFrame = frame;
+  // Oversized anime eyes with green irises and hard pixel highlights.
+  if (pose == POSE_IDLE && (now % 5500UL) < 150UL) {
+    chibiLine(15 + run, 27 + bob, 21 + run, 27 + bob, ED);
+    chibiLine(27 + run, 27 + bob, 33 + run, 27 + bob, ED);
+  } else {
+    chibiRect(14 + run, 23 + bob, 9, 12, ED);
+    chibiRect(27 + run, 23 + bob, 9, 12, ED);
+    chibiRect(15 + run, 24 + bob, 7, 9, EW);
+    chibiRect(28 + run, 24 + bob, 7, 9, EW);
+    chibiRect(17 + run, 26 + bob, 5, 8, EGD);
+    chibiRect(29 + run, 26 + bob, 5, 8, EGD);
+    chibiRect(18 + run, 27 + bob, 4, 6, EG);
+    chibiRect(30 + run, 27 + bob, 4, 6, EG);
+    chibiRect(18 + run, 31 + bob, 3, 2, rgb(160, 215, 147));
+    chibiRect(30 + run, 31 + bob, 3, 2, rgb(160, 215, 147));
+    chibiRect(16 + run, 24 + bob, 2, 3, EW);
+    chibiRect(29 + run, 24 + bob, 2, 3, EW);
+    chibiLine(14 + run, 23 + bob, 18 + run, 21 + bob, O);
+    chibiLine(18 + run, 21 + bob, 22 + run, 23 + bob, O);
+    chibiLine(27 + run, 23 + bob, 31 + run, 21 + bob, O);
+    chibiLine(31 + run, 21 + bob, 35 + run, 23 + bob, O);
   }
 
-  // The speech bubble lives at the upper-left so it never covers her hair.
+  // Tiny mouth and pixel blush.
+  chibiRect(13 + run, 32 + bob, 3, 2, BL);
+  chibiRect(32 + run, 32 + bob, 3, 2, BL);
+  chibiPixel(23 + run, 36 + bob, O2);
+  chibiPixel(24 + run, 37 + bob, O2);
+  chibiPixel(25 + run, 36 + bob, O2);
+
+  // Blonde bangs and framing side locks layered over the face.
+  chibiRect(11 + run, 14 + bob, 4, 18, H);
+  chibiRect(33 + run, 14 + bob, 4, 18, H);
+  chibiRect(15 + run, 10 + bob, 7, 8, HS);
+  chibiRect(21 + run, 8 + bob, 8, 8, HL);
+  chibiRect(28 + run, 10 + bob, 7, 8, H);
+  chibiRect(15 + run, 16 + bob, 5, 7, H);
+  chibiRect(20 + run, 15 + bob, 5, 8, HL);
+  chibiRect(25 + run, 15 + bob, 5, 8, H);
+  chibiRect(30 + run, 16 + bob, 4, 7, HS);
+  chibiPixel(22 + run, 9 + bob, HG);
+  chibiRect(24 + run, 8 + bob, 3, 2, HG);
+  chibiRect(29 + run, 11 + bob, 3, 2, HG);
+  chibiLine(12 + run, 25 + bob, 11 + run, 36 + bob, O2);
+  chibiLine(36 + run, 25 + bob, 37 + run, 36 + bob, O2);
+  chibiRect(33 + run, 13 + bob, 4, 2, O);
+  chibiRect(34 + run, 12 + bob, 2, 3, RL);
+  chibiPixel(35 + run, 12 + bob, EW);
+
+  // Tablet, stylus and desk while she draws.
+  if (pose == POSE_STUDY || pose == POSE_LOOK) {
+    chibiRect(2, 53, 44, 10, O);
+    chibiRect(4, 54, 40, 6, TABLET);
+    chibiRect(6, 55, 36, 4, TABLETL);
+    chibiLine(10, 57, 17, 56, R);
+    chibiLine(20, 57, 28, 56, R);
+    chibiLine(31, 56, 38, 58, R);
+    const int pen = (int)(sin((double)now / 145.0) * 2.0);
+    chibiLine(33 + pen, 50, 29 + pen, 44, O);
+    chibiLine(32 + pen, 49, 29 + pen, 44, HG);
+  }
+
+  // Mug and steam on a break.
+  if (pose == POSE_REST) {
+    chibiRect(37, 49, 7, 9, O);
+    chibiRect(38, 50, 5, 7, MUG);
+    chibiLine(43, 51, 46, 51, MUG);
+    chibiLine(46, 51, 46, 56, MUG);
+    chibiLine(39, 47, 38, 44, STEAM);
+    chibiLine(42, 47, 43, 44, STEAM);
+  }
+
+  // Sparkles around the waving / celebrating girl.
+  if (pose == POSE_WAVE || pose == POSE_CHEER || pose == POSE_STRETCH) {
+    chibiLine(42, 14, 44, 10, SPARK);
+    chibiLine(44, 10, 46, 14, SPARK);
+    chibiPixel(6, 18, SPARK);
+  }
+
   gfx->draw16bitRGBBitmapWithTranColor(
-      192, 8, chibiCanvas, CHIBI_TRANSPARENT, CHIBI_SCREEN_W, CHIBI_SCREEN_H);
+      screenX, screenY, chibiCanvas, CHIBI_TRANSPARENT, 96, 128);
 }
 
 void renderScreen(uint32_t now) {
   drawTimerPanel();
-  drawGirl(currentPose, now);
+
+  gfx->setTextSize(1);
+  gfx->setTextColor(C_INK, C_BG);
+  gfx->setCursor(11, 8);
+  gfx->print("FOCUS BUDDY");
+
+  drawGirl(253, 39, currentPose, now);
   drawBubble();
 }
 
@@ -492,13 +705,6 @@ void setup() {
     Serial.println("Display init failed");
   }
   gfx->setRotation(1); // Landscape: 320 x 170.
-
-  chibiSpritesReady = decodeChibiSpriteData();
-  if (!chibiSpritesReady) {
-    Serial.println("Chibi sprite decode failed.");
-  } else {
-    Serial.println("Chibi sprite sheet loaded.");
-  }
 
   loadConfiguredTime();
   buttonA.lastRaw = buttonA.stable = digitalRead(PIN_BTN_A);
