@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chibi Focus Buddy</title>
+<style>
+:root{--ink:#59394c;--pink:#ef9caf;--pale:#f8e6eb;--line:#dcb4c2;--plum:#65445b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 20% 0,#fff7f7,#efd8e1 55%,#d7c2d5);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:34px 18px 48px}header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:20px}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;margin:0}.sub{margin-top:5px;color:#987b8d;font-size:14px}
+.tag{border:1px solid #dcb4c2;background:#fff9f9b8;padding:7px 12px;border-radius:20px;font-size:11px;letter-spacing:.08em;color:#85566e;white-space:nowrap}
+.device{background:linear-gradient(145deg,#60485c,#34283b);padding:22px;border:2px solid #8e6d83;border-radius:32px;box-shadow:0 22px 45px #76556a40,inset 0 1px 2px #ffffff30}
+.device-row{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:18px;align-items:center}.bezel{background:#15121b;padding:10px;border:2px solid #a48a9c;border-radius:15px;box-shadow:inset 0 0 0 2px #08080d}
+#screen{display:block;width:100%;height:auto;aspect-ratio:320/170;border-radius:3px;background:#d3abb7;image-rendering:pixelated}
+.hardware{display:flex;flex-direction:column;gap:27px;align-items:center}
+.hw{width:50px;height:50px;border-radius:13px;border:2px solid #d1aebe;background:linear-gradient(145deg,#9a7189,#5e4158);color:#fff3f4;font-size:18px;font-weight:800;box-shadow:0 4px 0 #211925;cursor:pointer;touch-action:none}
+.hw small{display:block;font-size:9px;font-weight:500;color:#f2dce7;margin-top:2px}.hw:active,.hw.pressed{transform:translateY(3px);box-shadow:0 1px 0 #211925}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:17px 0}
+.action{border:1px solid #d9b2c1;border-radius:13px;padding:12px 8px;background:#fff7f8;color:#65465c;font:600 13px system-ui;cursor:pointer;box-shadow:0 3px 0 #d9b2c1}
+.action:active{transform:translateY(2px);box-shadow:0 1px 0 #d9b2c1}.primary{background:#ed9cae;color:#543348}.stop{background:#f8e7ed;color:#8b4e68}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:#fff9f9b8;border:1px solid #dfbfca;border-radius:15px;padding:15px 17px}
+.card h2{font-size:14px;margin:0 0 8px}.card p,.card li{font-size:13px;line-height:1.55;color:#8c7182}.card p{margin:0}.card ul{margin:0;padding-left:18px}
+.footer{font-size:12px;color:#987b8d;line-height:1.5;margin:14px 2px 0}
+@media(max-width:680px){main{padding:20px 11px}.device{padding:12px;border-radius:22px}.device-row{grid-template-columns:minmax(0,1fr) 42px;gap:8px}.bezel{padding:5px}.hardware{gap:23px}.hw{width:38px;height:38px;border-radius:10px;font-size:14px}.hw small{font-size:8px}.controls{grid-template-columns:repeat(2,1fr)}.info{grid-template-columns:1fr}header{align-items:flex-start}.tag{font-size:9px;padding:6px 8px}}
+</style></head>
+<body><main>
+<header><div><h1>Chibi Focus Buddy</h1><div class="sub">Интерактивный макет таймера для LILYGO T-Display-S3</div></div><div class="tag">PIXEL STUDY ROOM</div></header>
+<section class="device" aria-label="Симулятор устройства"><div class="device-row">
+<div class="bezel"><canvas id="screen" width="640" height="340" aria-label="Экран таймера"></canvas></div>
+<div class="hardware"><button class="hw" id="hwB">B<small>GPIO 14</small></button><button class="hw" id="hwA">A<small>GPIO 0</small></button></div>
+</div></section>
+<div class="controls">
+<button class="action" id="aShort">A · коротко<br>+5 минут</button><button class="action" id="aLong">A · долго<br>режим</button>
+<button class="action primary" id="bShort">B · коротко<br>старт / пауза</button><button class="action stop" id="bLong">B · долго<br>стоп</button>
+</div>
+<div class="info">
+<section class="card"><h2>Управление</h2><ul><li><b>A коротко</b> — добавить 5 минут.</li><li><b>A долго</b> — переключить Custom / Pomodoro.</li><li><b>B коротко</b> — старт, пауза, продолжение.</li><li><b>B долго</b> — остановить и поздравить.</li></ul></section>
+<section class="card"><h2>Анимации</h2><p>При запуске героиня бежит к рабочему месту и рисует на планшете. Во время фокуса иногда поглядывает на зрителя. После завершения радуется, потягивается и отдыхает.</p></section>
+</div>
+<p class="footer">Это браузерный макет интерфейса и логики таймера. На самой плате экран имеет разрешение 320 × 170; перед использованием прошивку нужно проверить на физическом устройстве.</p>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById("screen"),ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
+let state="idle",mode="custom",breakMode=false,remaining=1500,segment=1500,custom=25,focus=25,cycles=0;
+let pose="wave",poseUntil=Date.now()+2500,nextGlance=0,speech="Privet! Poekhali!",speechUntil=Date.now()+2800,celebrate=0,celebrateAt=0,lastSec=Date.now();
+const phrases=["Rabotaesh?","Ya v tebya veryu!","Molodets!","Eshche nemnozhko!","Ty spravishsya!","Ne zabud dyshat!"];
+const rect=(x,y,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x,y,w,h)};
+const line=(pts,col,w=2)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap="square";ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke()};
+const poly=(pts,col,stroke="#281823",w=2)=>{ctx.fillStyle=col;ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>ctx.lineTo(p[0],p[1]));ctx.closePath();ctx.fill();ctx.stroke()};
+const text=(s,x,y,size,col)=>{ctx.font=size+"px monospace";ctx.fillStyle=col;ctx.fillText(s,x,y)};
+function say(s,ms=2200){speech=s;speechUntil=Date.now()+ms}
+function setPose(p,ms=0){pose=p;poseUntil=ms?Date.now()+ms:0}
+function resetTimer(){remaining=(mode==="pomodoro"?focus:custom)*60;segment=remaining;breakMode=false}
+function start(){let now=Date.now();if(celebrate){celebrate=0;resetTimer()}if(state==="paused"){state="running";lastSec=now;say("Back to it!",1300);setPose(breakMode?"rest":"study");return}if(state==="idle"){if(!remaining)resetTimer();state="running";segment=remaining;lastSec=now;nextGlance=now+26000+Math.random()*16000;say("You got this!",1700);setPose("run",1200)}}
+function pause(){state="paused";say("Tiny pause is OK.",1600);setPose("rest")}
+function finish(msg){state="idle";remaining=0;breakMode=false;celebrate=1;celebrateAt=Date.now();say(msg,2200);setPose("happy")}
+function stop(){if(state==="running"||state==="paused")finish("You did amazing!");else{resetTimer();say("Timer is ready",1400);setPose("idle")}}
+function aShort(){if(state!=="idle"||celebrate)return;if(mode==="pomodoro"){focus+=5;if(focus>60)focus=15;remaining=focus*60;say("Focus length +5",1400)}else{custom+=5;if(custom>240)custom=5;remaining=custom*60;say("Timer +5 minutes",1400)}segment=remaining}
+function aLong(){if(state!=="idle"||celebrate)return;mode=mode==="custom"?"pomodoro":"custom";resetTimer();say(mode==="pomodoro"?"Pomodoro mode!":"Custom timer",1600);setPose("idle")}
+function bShort(){if(celebrate){celebrate=0;resetTimer();setPose("rest");return}if(state==="running")pause();else start()}
+function bLong(){stop()}
+function update(now){
+if(state==="running"){let n=Math.floor((now-lastSec)/1000);if(n>0){lastSec+=n*1000;if(n>=remaining){remaining=0;if(mode==="pomodoro"){if(!breakMode){cycles++;breakMode=true;remaining=(cycles%4===0?15:5)*60;segment=remaining;say("Rest and recharge!",2200);setPose("rest")}else{breakMode=false;remaining=focus*60;segment=remaining;lastSec=now;say("Another round?",1900);setPose("run",1200);nextGlance=now+26000}}else finish("You did it! Sugoi!")}else remaining-=n}}}
+if(celebrate){let age=now-celebrateAt;if(celebrate===1&&age>1900){celebrate=2;celebrateAt=now;say("And now... stretch!",1600);setPose("stretch")}else if(celebrate===2&&age>1700){celebrate=3;celebrateAt=now;say("You earned a rest.",1900);setPose("rest")}else if(celebrate===3&&age>2500){celebrate=0;resetTimer();setPose("rest");say("See you next time!",1800)}return}
+if(poseUntil&&now>=poseUntil){if(pose==="wave")setPose("idle");else if(pose==="run")setPose(breakMode?"rest":"study");else if(pose==="look"){setPose("study");nextGlance=now+28000+Math.random()*15000}}
+if(state==="running"&&!breakMode&&pose==="study"&&now>=nextGlance){say(phrases[Math.floor(Math.random()*phrases.length)],2100);setPose("look",2100)}
+if(state==="paused"&&pose!=="rest")setPose("rest")
+}
+function drawGirl(now){
+let bob=Math.round(Math.sin(now/250)*1.5),x=505+(pose==="run"?Math.round(Math.sin(now/150)*9):0),y=40+bob;
+rect(x-34,296,68,8,"#a67f91");
+poly([[x-30,y+39],[x-36,y+13],[x-27,y-6],[x-9,y-18],[x+13,y-17],[x+33,y-2],[x+39,y+23],[x+35,y+66],[x+27,y+81],[x+16,y+78],[x-18,y+79],[x-31,y+67]],"#a9899f","#251a27",5);
+poly([[x-31,y+20],[x-22,y-1],[x-8,y-12],[x-9,y+8],[x-22,y+29],[x-25,y+62]],"#80657e","#3a2738",2);
+poly([[x+25,y-7],[x+38,y+15],[x+40,y+52],[x+28,y+73],[x+22,y+61],[x+29,y+27]],"#80657e","#3a2738",2);
+rect(x-12,y+91,9,23,"#f1d8d8");rect(x+5,y+91,9,23,"#f1d8d8");rect(x-14,y+110,13,7,"#3a2a3a");rect(x+4,y+110,13,7,"#3a2a3a");
+if(pose==="wave"){let dy=Math.round(Math.sin(now/110)*5);line([[x+20,y+79],[x+34,y+57],[x+37,y+34+dy]],"#2c1d2b",13);line([[x+20,y+79],[x+34,y+57],[x+37,y+34+dy]],"#6d314d",9);rect(x+31,y+26+dy,13,12,"#f5d2d0")}
+else if(pose==="stretch"){line([[x-18,y+78],[x-27,y+50],[x-28,y+19]],"#2b1d2b",13);line([[x-18,y+78],[x-27,y+50],[x-28,y+19]],"#763a56",9);line([[x+17,y+78],[x+27,y+49],[x+28,y+18]],"#2b1d2b",13);line([[x+17,y+78],[x+27,y+49],[x+28,y+18]],"#763a56",9);rect(x-34,y+11,12,12,"#f5d2d0");rect(x+22,y+10,12,12,"#f5d2d0")}
+else{line([[x-17,y+78],[x-29,y+90],[x-24,y+98]],"#2b1d2b",12);line([[x-17,y+78],[x-29,y+90],[x-24,y+98]],"#743751",8);line([[x+17,y+78],[x+28,y+89],[x+24,y+98]],"#2b1d2b",12);line([[x+17,y+78],[x+28,y+89],[x+24,y+98]],"#743751",8)}
+poly([[x-22,y+70],[x-16,y+65],[x+15,y+65],[x+24,y+75],[x+20,y+111],[x-19,y+111]],"#54263f","#251923",4);
+poly([[x-17,y+69],[x-8,y+65],[x,y+76],[x+8,y+65],[x+17,y+70],[x+12,y+82],[x,y+86],[x-12,y+82]],"#f7e9eb","#332230",2);
+poly([[x-7,y+76],[x,y+83],[x+7,y+76],[x+5,y+91],[x,y+94],[x-5,y+91]],"#a74e70","#3a2034",2);
+rect(x-31,y+20,8,17,"#d69ba9");rect(x+24,y+20,8,17,"#d69ba9");
+poly([[x-28,y+9],[x-18,y-2],[x+15,y-2],[x+29,y+13],[x+27,y+47],[x+17,y+64],[x,y+70],[x-18,y+61],[x-28,y+44]],"#ffe6df","#271b27",3);
+poly([[x-27,y+39],[x-19,y+57],[x,y+67],[x+18,y+57],[x+26,y+38],[x+19,y+62],[x,y+70],[x-18,y+62]],"#edb8bc","#edb8bc",1);
+poly([[x-34,y+28],[x-32,y+6],[x-20,y-12],[x-2,y-20],[x+17,y-14],[x+33,y+4],[x+36,y+30],[x+30,y+45],[x+25,y+24],[x+18,y+12],[x+7,y+21],[x-2,y+14],[x-15,y+23],[x-25,y+43]],"#b99aad","#2b1d2b",4);
+poly([[x-29,y+5],[x-13,y-12],[x+1,y-16],[x+16,y-10],[x+27,y+2],[x+15,y-1],[x+3,y+1],[x-9,y-3]],"#e8ccd7","#4b3448",2);
+poly([[x-25,y+1],[x-13,y-9],[x-8,y+13],[x-16,y+28],[x-22,y+18]],"#d8bacb","#4b3448",2);
+poly([[x-13,y-9],[x+1,y-15],[x+7,y+8],[x+1,y+24],[x-8,y+16]],"#f0d7df","#4b3448",2);
+poly([[x+2,y-14],[x+18,y-8],[x+23,y+4],[x+14,y+24],[x+6,y+14]],"#c9adc1","#4b3448",2);
+poly([[x+19,y-5],[x+31,y+10],[x+30,y+34],[x+23,y+19]],"#ead0db","#4b3448",2);
+rect(x-19,y-5,8,3,"#fff0f2");rect(x-7,y-12,9,3,"#fff4f0");rect(x+8,y-8,8,3,"#f6e5ec");rect(x+23,y+6,3,7,"#f6e5ec");
+rect(x-29,y+28,4,15,"#896c88");rect(x+29,y+30,4,15,"#896c88");
+if(pose==="rest"){line([[x-20,y+38],[x-10,y+38]],"#362432",3);line([[x+9,y+38],[x+20,y+38]],"#362432",3)}
+else{rect(x-21,y+30,13,18,"#291b29");rect(x+8,y+30,13,18,"#291b29");rect(x-19,y+33,10,12,"#fdf7ef");rect(x+10,y+33,10,12,"#fdf7ef");rect(x-17,y+35,8,11,"#326c50");rect(x+11,y+35,8,11,"#326c50");rect(x-16,y+37,6,7,"#68aa75");rect(x+12,y+37,6,7,"#68aa75");rect(x-18,y+33,4,4,"#fff");rect(x+10,y+33,4,4,"#fff");rect(x-13,y+40,3,4,"#1d2224");rect(x+14,y+40,3,4,"#1d2224")}
+rect(x-27,y+50,7,3,"#f08ca7");rect(x+21,y+50,7,3,"#f08ca7");
+if(pose==="happy"){rect(x-4,y+52,9,8,"#6e263f");rect(x-2,y+53,5,4,"#ef8da7")}else{line([[x-3,y+57],[x,y+59],[x+3,y+57]],"#653d4e",2)}
+rect(x+22,y+1,7,4,"#662e4a");rect(x+24,y-1,4,8,"#9d5478");
+if(pose==="study"||pose==="look"){rect(x-37,y+103,76,6,"#39283a");rect(x-34,y+98,70,6,"#6a566d");rect(x-31,y+99,64,3,"#a5a9bc");rect(x-12,y+100,13,2,"#f0b5c5");rect(x+4,y+99,9,2,"#9fbd9e");line([[x-18,y+93],[x-11,y+84]],"#2b202c",3)}
+if(pose==="rest"){rect(x+29,y+91,10,12,"#fff0e8");rect(x+38,y+94,4,6,"#fff0e8")}
+if(pose==="wave"||pose==="happy"){rect(x+38,y+20,3,3,"#ffe7aa");rect(x+41,y+17,3,3,"#ffe7aa")}
+}
+function draw(now){
+ctx.clearRect(0,0,640,340);ctx.save();ctx.scale(2,2);
+rect(0,0,320,170,"#d3abb7");rect(205,27,102,92,"#a77e92");rect(210,32,92,83,"#3d415c");rect(214,36,84,75,"#49506f");rect(214,76,84,35,"#595477");
+rect(254,36,2,75,"#7e819e");rect(214,73,84,2,"#7e819e");
+[[218,41],[282,53],[269,89],[231,91],[292,70],[243,48]].forEach(([x,y])=>rect(x,y,3,3,"#ffdaae"));
+rect(198,27,8,94,"#b8859a");rect(304,27,9,94,"#b8859a");
+rect(174,43,18,18,"#a77e92");rect(177,46,12,12,"#e9c1c4");rect(180,49,6,6,"#976c84");
+rect(170,104,35,4,"#5c364a");rect(173,108,30,3,"#b98491");rect(180,90,12,14,"#99728b");rect(182,87,8,4,"#ecbbc8");rect(185,79,2,10,"#5b775e");rect(178,82,7,3,"#899a76");rect(186,75,7,4,"#5b775e");rect(191,83,7,3,"#899a76");
+rect(169,145,151,9,"#744856");rect(169,145,151,3,"#b98491");rect(174,154,146,8,"#523043");
+rect(174,135,23,10,"#ebdcd8");rect(177,131,7,7,"#ebdcd8");rect(178,128,4,6,"#63515c");rect(188,128,5,8,"#63515c");rect(181,139,2,1,"#503945");rect(190,139,2,1,"#503945");
+ctx.fillStyle="#7e5267";ctx.strokeStyle="#eec7cd";ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(8,30,157,130,9);ctx.fill();ctx.stroke();
+text("FOCUS TIME!",17,47,9,"#ffebe7");text(mode==="pomodoro"?(breakMode?"POMODORO / BREAK":"POMODORO / FOCUS"):"CUSTOM TIMER",17,62,7,"#e2bec8");
+const mm=String(Math.floor(remaining/60)).padStart(2,"0"),ss=String(remaining%60).padStart(2,"0");text(mm+":"+ss,15,99,26,"#fff1ed");
+text(celebrate?"YOU DID AMAZING!":state==="running"&&breakMode?"REST AND RECHARGE":state==="running"?"YOU ARE IN THE ZONE":state==="paused"?"PAUSED - TAKE A BREATH":"READY WHEN YOU ARE",17,119,7,"#e2bec8");
+ctx.strokeStyle="#a87e92";ctx.beginPath();ctx.roundRect(17,126,138,8,4);ctx.stroke();rect(19,128,Math.round(134*(segment?1-remaining/segment:0)),4,"#f091a9");
+text("A: +5m  hold A: mode",17,149,6,"#e2bec8");text("B: start/pause  hold: stop",17,159,6,"#e2bec8");
+drawGirl(now);
+if(now<speechUntil){ctx.fillStyle="#fffaf2";ctx.strokeStyle="#f091a9";ctx.beginPath();ctx.roundRect(174,4,140,23,6);ctx.fill();ctx.stroke();text(speech.slice(0,24),181,18,7,"#513447")}
+ctx.restore()
+}
+function loop(){let now=Date.now();update(now);draw(now);requestAnimationFrame(loop)}
+function bindLong(id,short,long){let el=document.getElementById(id),tm=null,done=false;const down=e=>{e.preventDefault();done=false;el.classList.add("pressed");tm=setTimeout(()=>{done=true;long()},700)};const up=e=>{if(tm)clearTimeout(tm);tm=null;el.classList.remove("pressed");if(!done)short()};el.addEventListener("pointerdown",down);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("contextmenu",e=>e.preventDefault())}
+document.getElementById("aShort").onclick=aShort;document.getElementById("aLong").onclick=aLong;document.getElementById("bShort").onclick=bShort;document.getElementById("bLong").onclick=bLong;
+bindLong("hwA",aShort,aLong);bindLong("hwB",bShort,bLong);setPose("wave",2500);loop()
+})();
+</script></body></html>
