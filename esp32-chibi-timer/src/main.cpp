@@ -497,7 +497,7 @@ void drawGirl(Pose pose, uint32_t now) {
   }
 
   gfx->draw16bitRGBBitmapWithTranColor(
-      192, 42, chibiCanvas, CHIBI_TRANSPARENT,
+      192, 37, chibiCanvas, CHIBI_TRANSPARENT,
       CHIBI_SCREEN_W, CHIBI_SCREEN_H);
 }
 
