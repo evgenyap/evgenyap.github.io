@@ -335,22 +335,80 @@ void drawBubble() {
 }
 
 void drawTimerPanel() {
-  gfx->fillScreen(C_BG);
+  // Dusty mauve study nook, inspired by the preferred pink pixel-art UI.
+  const uint16_t WALL = rgb(211, 171, 183);
+  const uint16_t WALL_DARK = rgb(167, 126, 146);
+  const uint16_t WINDOW = rgb(61, 65, 92);
+  const uint16_t WINDOW_LIGHT = rgb(126, 129, 158);
+  const uint16_t CURTAIN = rgb(184, 133, 154);
+  const uint16_t SHELF = rgb(92, 54, 74);
+  const uint16_t LEAF = rgb(91, 119, 94);
+  const uint16_t LEAF_LIGHT = rgb(137, 154, 118);
+  const uint16_t DESK = rgb(116, 72, 86);
+  const uint16_t DESK_LIGHT = rgb(185, 132, 145);
+  const uint16_t CARD = rgb(126, 82, 103);
+  const uint16_t CARD_EDGE = rgb(238, 199, 205);
+  const uint16_t TXT = rgb(255, 235, 231);
+  const uint16_t TXT_MUTED = rgb(226, 190, 200);
+  const uint16_t PINK = rgb(240, 145, 169);
 
-  // Soft background accents.
-  gfx->fillCircle(302, 151, 34, rgb(255, 232, 218));
-  gfx->fillCircle(185, 112, 11, rgb(255, 226, 221));
-  gfx->drawFastHLine(8, 22, 304, rgb(244, 211, 199));
+  gfx->fillScreen(WALL);
 
-  gfx->fillRoundRect(8, 30, 157, 130, 10, C_CARD);
-  gfx->drawRoundRect(8, 30, 157, 130, 10, rgb(242, 211, 198));
+  // Pixel window and night sky on the right half.
+  gfx->fillRect(205, 28, 102, 91, WALL_DARK);
+  gfx->fillRect(210, 32, 92, 83, WINDOW);
+  gfx->fillRect(214, 36, 84, 75, rgb(73, 78, 111));
+  gfx->fillRect(214, 76, 84, 35, rgb(89, 84, 119));
+  gfx->drawFastVLine(255, 36, 75, WINDOW_LIGHT);
+  gfx->drawFastHLine(214, 74, 84, WINDOW_LIGHT);
+  gfx->fillRect(218, 41, 5, 5, rgb(255, 218, 174));
+  gfx->fillRect(282, 53, 5, 5, rgb(255, 218, 174));
+  gfx->fillRect(269, 89, 4, 4, rgb(255, 218, 174));
+  gfx->fillRect(231, 91, 3, 3, rgb(255, 224, 184));
+  gfx->fillRect(242, 48, 2, 2, TXT);
 
+  // Curtains.
+  gfx->fillRect(198, 27, 8, 94, CURTAIN);
+  gfx->fillRect(304, 27, 9, 94, CURTAIN);
+  gfx->fillRect(200, 30, 2, 86, WALL_DARK);
+  gfx->fillRect(307, 30, 2, 86, WALL_DARK);
+
+  // Small picture frame and shelf with a potted plant.
+  gfx->drawRect(174, 42, 18, 19, WALL_DARK);
+  gfx->fillRect(177, 45, 12, 13, rgb(233, 193, 196));
+  gfx->fillRect(180, 48, 6, 6, rgb(151, 108, 132));
+  gfx->fillRect(170, 104, 35, 4, SHELF);
+  gfx->fillRect(173, 108, 30, 3, DESK_LIGHT);
+  gfx->fillRect(180, 90, 12, 14, rgb(153, 114, 139));
+  gfx->fillRect(182, 87, 8, 4, rgb(236, 187, 200));
+  gfx->fillRect(185, 79, 2, 10, LEAF);
+  gfx->fillRect(178, 82, 7, 3, LEAF_LIGHT);
+  gfx->fillRect(186, 75, 7, 4, LEAF);
+  gfx->fillRect(191, 83, 7, 3, LEAF_LIGHT);
+  gfx->fillRect(190, 89, 3, 7, LEAF);
+
+  // Desk surface and front edge.
+  gfx->fillRect(169, 145, 151, 9, DESK);
+  gfx->fillRect(169, 145, 151, 3, DESK_LIGHT);
+  gfx->fillRect(174, 154, 146, 8, rgb(82, 48, 67));
+
+  // Tiny sleepy cat at the desk edge.
+  gfx->fillRect(174, 135, 23, 10, rgb(235, 220, 216));
+  gfx->fillRect(177, 131, 7, 7, rgb(235, 220, 216));
+  gfx->fillRect(178, 128, 4, 6, rgb(99, 81, 92));
+  gfx->fillRect(188, 128, 5, 8, rgb(99, 81, 92));
+  gfx->fillRect(181, 139, 2, 1, rgb(80, 57, 69));
+  gfx->fillRect(190, 139, 2, 1, rgb(80, 57, 69));
+
+  // Mauve timer card.
+  gfx->fillRoundRect(8, 30, 157, 130, 9, CARD);
+  gfx->drawRoundRect(8, 30, 157, 130, 9, CARD_EDGE);
   gfx->setTextSize(1);
-  gfx->setTextColor(C_PINK_DARK, C_CARD);
+  gfx->setTextColor(TXT, CARD);
   gfx->setCursor(17, 40);
-  gfx->print("LITTLE FOCUS CLUB");
+  gfx->print("FOCUS TIME!");
 
-  gfx->setTextColor(C_MUTED, C_CARD);
+  gfx->setTextColor(TXT_MUTED, CARD);
   gfx->setCursor(17, 55);
   if (pomodoroMode) {
     gfx->print(pomodoroBreak ? "POMODORO / BREAK" : "POMODORO / FOCUS");
@@ -365,32 +423,28 @@ void drawTimerPanel() {
            (unsigned long)mins, (unsigned long)secs);
 
   gfx->setTextSize(3);
-  gfx->setTextColor(C_INK, C_CARD);
-  gfx->setCursor(16, 75);
+  gfx->setTextColor(TXT, CARD);
+  gfx->setCursor(15, 77);
   gfx->print(timerText);
 
   gfx->setTextSize(1);
-  gfx->setTextColor(C_MUTED, C_CARD);
+  gfx->setTextColor(TXT_MUTED, CARD);
   gfx->setCursor(17, 111);
-
   if (celebrating) gfx->print("YOU DID AMAZING!");
   else if (timerState == TIMER_RUNNING && pomodoroBreak) gfx->print("REST AND RECHARGE");
   else if (timerState == TIMER_RUNNING) gfx->print("YOU ARE IN THE ZONE");
   else if (timerState == TIMER_PAUSED) gfx->print("PAUSED - TAKE A BREATH");
   else gfx->print("READY WHEN YOU ARE");
 
-  // Progress bar.
-  gfx->drawRoundRect(17, 126, 138, 8, 4, rgb(231, 211, 204));
+  gfx->drawRoundRect(17, 126, 138, 8, 4, rgb(168, 126, 146));
   float progress = 0.0f;
-  if (segmentSeconds > 0) {
-    progress = 1.0f - ((float)remainingSeconds / (float)segmentSeconds);
-  }
+  if (segmentSeconds > 0) progress = 1.0f - ((float)remainingSeconds / (float)segmentSeconds);
   if (progress < 0.0f) progress = 0.0f;
   if (progress > 1.0f) progress = 1.0f;
   const int barWidth = (int)(134.0f * progress);
-  if (barWidth > 0) gfx->fillRoundRect(19, 128, barWidth, 4, 2, C_PINK);
+  if (barWidth > 0) gfx->fillRoundRect(19, 128, barWidth, 4, 2, PINK);
 
-  gfx->setTextColor(C_MUTED, C_CARD);
+  gfx->setTextColor(TXT_MUTED, CARD);
   gfx->setCursor(17, 143);
   gfx->print("A: +5m  hold A: mode");
   gfx->setCursor(17, 153);
@@ -443,7 +497,7 @@ void drawGirl(Pose pose, uint32_t now) {
   }
 
   gfx->draw16bitRGBBitmapWithTranColor(
-      212, 43, chibiCanvas, CHIBI_TRANSPARENT,
+      192, 42, chibiCanvas, CHIBI_TRANSPARENT,
       CHIBI_SCREEN_W, CHIBI_SCREEN_H);
 }
 
