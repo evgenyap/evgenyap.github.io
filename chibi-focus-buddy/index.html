@@ -41,6 +41,8 @@ h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;margin:0}.sub{margin-top
 <script>
 (()=>{
 const canvas=document.getElementById("screen"),ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
+const girlSprite = new Image();
+girlSprite.src = "assets/chibi-girl.webp";
 let state="idle",mode="custom",breakMode=false,remaining=1500,segment=1500,custom=25,focus=25,cycles=0;
 let pose="wave",poseUntil=Date.now()+2500,nextGlance=0,speech="Privet! Poekhali!",speechUntil=Date.now()+2800,celebrate=0,celebrateAt=0,lastSec=Date.now();
 const phrases=["Rabotaesh?","Ya v tebya veryu!","Molodets!","Eshche nemnozhko!","Ty spravishsya!","Ne zabud dyshat!"];
@@ -122,37 +124,30 @@ function update(now) {
   if (state === "paused" && pose !== "rest") setPose("rest");
 }
 function drawGirl(now){
-let bob=Math.round(Math.sin(now/250)*1.5),x=250+(pose==="run"?Math.round(Math.sin(now/150)*9):0),y=40+bob;
-rect(x-34,158,68,5,"#a67f91");
-poly([[x-30,y+39],[x-36,y+13],[x-27,y-6],[x-9,y-18],[x+13,y-17],[x+33,y-2],[x+39,y+23],[x+35,y+66],[x+27,y+81],[x+16,y+78],[x-18,y+79],[x-31,y+67]],"#a9899f","#251a27",5);
-poly([[x-31,y+20],[x-22,y-1],[x-8,y-12],[x-9,y+8],[x-22,y+29],[x-25,y+62]],"#80657e","#3a2738",2);
-poly([[x+25,y-7],[x+38,y+15],[x+40,y+52],[x+28,y+73],[x+22,y+61],[x+29,y+27]],"#80657e","#3a2738",2);
-rect(x-12,y+91,9,23,"#f1d8d8");rect(x+5,y+91,9,23,"#f1d8d8");rect(x-14,y+110,13,7,"#3a2a3a");rect(x+4,y+110,13,7,"#3a2a3a");
-if(pose==="wave"){let dy=Math.round(Math.sin(now/110)*5);line([[x+20,y+79],[x+34,y+57],[x+37,y+34+dy]],"#2c1d2b",13);line([[x+20,y+79],[x+34,y+57],[x+37,y+34+dy]],"#6d314d",9);rect(x+31,y+26+dy,13,12,"#f5d2d0")}
-else if(pose==="stretch"){line([[x-18,y+78],[x-27,y+50],[x-28,y+19]],"#2b1d2b",13);line([[x-18,y+78],[x-27,y+50],[x-28,y+19]],"#763a56",9);line([[x+17,y+78],[x+27,y+49],[x+28,y+18]],"#2b1d2b",13);line([[x+17,y+78],[x+27,y+49],[x+28,y+18]],"#763a56",9);rect(x-34,y+11,12,12,"#f5d2d0");rect(x+22,y+10,12,12,"#f5d2d0")}
-else{line([[x-17,y+78],[x-29,y+90],[x-24,y+98]],"#2b1d2b",12);line([[x-17,y+78],[x-29,y+90],[x-24,y+98]],"#743751",8);line([[x+17,y+78],[x+28,y+89],[x+24,y+98]],"#2b1d2b",12);line([[x+17,y+78],[x+28,y+89],[x+24,y+98]],"#743751",8)}
-poly([[x-22,y+70],[x-16,y+65],[x+15,y+65],[x+24,y+75],[x+20,y+111],[x-19,y+111]],"#54263f","#251923",4);
-poly([[x-17,y+69],[x-8,y+65],[x,y+76],[x+8,y+65],[x+17,y+70],[x+12,y+82],[x,y+86],[x-12,y+82]],"#f7e9eb","#332230",2);
-poly([[x-7,y+76],[x,y+83],[x+7,y+76],[x+5,y+91],[x,y+94],[x-5,y+91]],"#a74e70","#3a2034",2);
-rect(x-31,y+20,8,17,"#d69ba9");rect(x+24,y+20,8,17,"#d69ba9");
-poly([[x-28,y+9],[x-18,y-2],[x+15,y-2],[x+29,y+13],[x+27,y+47],[x+17,y+64],[x,y+70],[x-18,y+61],[x-28,y+44]],"#ffe6df","#271b27",3);
-poly([[x-27,y+39],[x-19,y+57],[x,y+67],[x+18,y+57],[x+26,y+38],[x+19,y+62],[x,y+70],[x-18,y+62]],"#edb8bc","#edb8bc",1);
-poly([[x-34,y+28],[x-32,y+6],[x-20,y-12],[x-2,y-20],[x+17,y-14],[x+33,y+4],[x+36,y+30],[x+30,y+45],[x+25,y+24],[x+18,y+12],[x+7,y+21],[x-2,y+14],[x-15,y+23],[x-25,y+43]],"#b99aad","#2b1d2b",4);
-poly([[x-29,y+5],[x-13,y-12],[x+1,y-16],[x+16,y-10],[x+27,y+2],[x+15,y-1],[x+3,y+1],[x-9,y-3]],"#e8ccd7","#4b3448",2);
-poly([[x-25,y+1],[x-13,y-9],[x-8,y+13],[x-16,y+28],[x-22,y+18]],"#d8bacb","#4b3448",2);
-poly([[x-13,y-9],[x+1,y-15],[x+7,y+8],[x+1,y+24],[x-8,y+16]],"#f0d7df","#4b3448",2);
-poly([[x+2,y-14],[x+18,y-8],[x+23,y+4],[x+14,y+24],[x+6,y+14]],"#c9adc1","#4b3448",2);
-poly([[x+19,y-5],[x+31,y+10],[x+30,y+34],[x+23,y+19]],"#ead0db","#4b3448",2);
-rect(x-19,y-5,8,3,"#fff0f2");rect(x-7,y-12,9,3,"#fff4f0");rect(x+8,y-8,8,3,"#f6e5ec");rect(x+23,y+6,3,7,"#f6e5ec");
-rect(x-29,y+28,4,15,"#896c88");rect(x+29,y+30,4,15,"#896c88");
-if(pose==="rest"){line([[x-20,y+38],[x-10,y+38]],"#362432",3);line([[x+9,y+38],[x+20,y+38]],"#362432",3)}
-else{rect(x-21,y+30,13,18,"#291b29");rect(x+8,y+30,13,18,"#291b29");rect(x-19,y+33,10,12,"#fdf7ef");rect(x+10,y+33,10,12,"#fdf7ef");rect(x-17,y+35,8,11,"#326c50");rect(x+11,y+35,8,11,"#326c50");rect(x-16,y+37,6,7,"#68aa75");rect(x+12,y+37,6,7,"#68aa75");rect(x-18,y+33,4,4,"#fff");rect(x+10,y+33,4,4,"#fff");rect(x-13,y+40,3,4,"#1d2224");rect(x+14,y+40,3,4,"#1d2224")}
-rect(x-27,y+50,7,3,"#f08ca7");rect(x+21,y+50,7,3,"#f08ca7");
-if(pose==="happy"){rect(x-4,y+52,9,8,"#6e263f");rect(x-2,y+53,5,4,"#ef8da7")}else{line([[x-3,y+57],[x,y+59],[x+3,y+57]],"#653d4e",2)}
-rect(x+22,y+1,7,4,"#662e4a");rect(x+24,y-1,4,8,"#9d5478");
-if(pose==="study"||pose==="look"){rect(x-37,y+103,76,6,"#39283a");rect(x-34,y+98,70,6,"#6a566d");rect(x-31,y+99,64,3,"#a5a9bc");rect(x-12,y+100,13,2,"#f0b5c5");rect(x+4,y+99,9,2,"#9fbd9e");line([[x-18,y+93],[x-11,y+84]],"#2b202c",3)}
-if(pose==="rest"){rect(x+29,y+91,10,12,"#fff0e8");rect(x+38,y+94,4,6,"#fff0e8")}
-if(pose==="wave"||pose==="happy"){rect(x+38,y+20,3,3,"#ffe7aa");rect(x+41,y+17,3,3,"#ffe7aa")}
+  if (!girlSprite.complete || !girlSprite.naturalWidth) return;
+
+  // Finished pixel-art portrait: ash-mauve bob, green eyes and burgundy sweater.
+  // Keep the artwork intact; only add very subtle movement while the timer runs.
+  const bob = Math.sin(now / 310) * 1.1;
+  const runShift = pose === "run" ? Math.sin(now / 110) * 3.5 : 0;
+  const happyBounce = pose === "happy" ? Math.abs(Math.sin(now / 120)) * 2 : 0;
+  const lookTilt = pose === "look" ? Math.sin(now / 650) * 0.012 : 0;
+
+  ctx.save();
+  ctx.translate(190 + runShift, 36 + bob - happyBounce);
+  if (lookTilt) {
+    ctx.translate(58, 66);
+    ctx.rotate(lookTilt);
+    ctx.translate(-58, -66);
+  }
+  ctx.drawImage(girlSprite, 0, 0, 116, 132);
+  ctx.restore();
+
+  if (pose === "wave" || pose === "happy") {
+    const twinkle = Math.round(Math.sin(now / 150) * 2);
+    rect(307, 43 + twinkle, 3, 3, "#f7d8a8");
+    rect(312, 37 + twinkle, 2, 2, "#fff0d9");
+  }
 }
 function draw(now){
 ctx.clearRect(0,0,640,340);ctx.save();ctx.scale(2,2);
