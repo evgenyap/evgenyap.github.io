@@ -59,16 +59,71 @@ function aShort(){if(state!=="idle"||celebrate)return;if(mode==="pomodoro"){focu
 function aLong(){if(state!=="idle"||celebrate)return;mode=mode==="custom"?"pomodoro":"custom";resetTimer();say(mode==="pomodoro"?"Pomodoro mode!":"Custom timer",1600);setPose("idle")}
 function bShort(){if(celebrate){celebrate=0;resetTimer();setPose("rest");return}if(state==="running")pause();else start()}
 function bLong(){stop()}
-function update(now){
-if(state==="running"){let n=Math.floor((now-lastSec)/1000);if(n>0){lastSec+=n*1000;if(n>=remaining){remaining=0;if(mode==="pomodoro"){if(!breakMode){cycles++;breakMode=true;remaining=(cycles%4===0?15:5)*60;segment=remaining;say("Rest and recharge!",2200);setPose("rest")}else{breakMode=false;remaining=focus*60;segment=remaining;lastSec=now;say("Another round?",1900);setPose("run",1200);nextGlance=now+26000}}else finish("You did it! Sugoi!")}else remaining-=n}}}
-if(celebrate){let age=now-celebrateAt;if(celebrate===1&&age>1900){celebrate=2;celebrateAt=now;say("And now... stretch!",1600);setPose("stretch")}else if(celebrate===2&&age>1700){celebrate=3;celebrateAt=now;say("You earned a rest.",1900);setPose("rest")}else if(celebrate===3&&age>2500){celebrate=0;resetTimer();setPose("rest");say("See you next time!",1800)}return}
-if(poseUntil&&now>=poseUntil){if(pose==="wave")setPose("idle");else if(pose==="run")setPose(breakMode?"rest":"study");else if(pose==="look"){setPose("study");nextGlance=now+28000+Math.random()*15000}}
-if(state==="running"&&!breakMode&&pose==="study"&&now>=nextGlance){say(phrases[Math.floor(Math.random()*phrases.length)],2100);setPose("look",2100)}
-if(state==="paused"&&pose!=="rest")setPose("rest")
+function update(now) {
+  if (state === "running") {
+    const ticks = Math.floor((now - lastSec) / 1000);
+    if (ticks > 0) {
+      lastSec += ticks * 1000;
+      if (ticks >= remaining) {
+        remaining = 0;
+        if (mode === "pomodoro") {
+          if (!breakMode) {
+            cycles++;
+            breakMode = true;
+            remaining = (cycles % 4 === 0 ? 15 : 5) * 60;
+            segment = remaining;
+            say("Rest and recharge!", 2200);
+            setPose("rest");
+          } else {
+            breakMode = false;
+            remaining = focus * 60;
+            segment = remaining;
+            lastSec = now;
+            say("Another round?", 1900);
+            setPose("run", 1200);
+            nextGlance = now + 26000;
+          }
+        } else {
+          finish("You did it! Sugoi!");
+        }
+      } else {
+        remaining -= ticks;
+      }
+    }
+  }
+
+  if (celebrate) {
+    const age = now - celebrateAt;
+    if (celebrate === 1 && age > 1900) {
+      celebrate = 2; celebrateAt = now;
+      say("And now... stretch!", 1600); setPose("stretch");
+    } else if (celebrate === 2 && age > 1700) {
+      celebrate = 3; celebrateAt = now;
+      say("You earned a rest.", 1900); setPose("rest");
+    } else if (celebrate === 3 && age > 2500) {
+      celebrate = 0; resetTimer(); setPose("rest");
+      say("See you next time!", 1800);
+    }
+    return;
+  }
+
+  if (poseUntil && now >= poseUntil) {
+    if (pose === "wave") setPose("idle");
+    else if (pose === "run") setPose(breakMode ? "rest" : "study");
+    else if (pose === "look") {
+      setPose("study");
+      nextGlance = now + 28000 + Math.random() * 15000;
+    }
+  }
+  if (state === "running" && !breakMode && pose === "study" && now >= nextGlance) {
+    say(phrases[Math.floor(Math.random() * phrases.length)], 2100);
+    setPose("look", 2100);
+  }
+  if (state === "paused" && pose !== "rest") setPose("rest");
 }
 function drawGirl(now){
-let bob=Math.round(Math.sin(now/250)*1.5),x=505+(pose==="run"?Math.round(Math.sin(now/150)*9):0),y=40+bob;
-rect(x-34,296,68,8,"#a67f91");
+let bob=Math.round(Math.sin(now/250)*1.5),x=250+(pose==="run"?Math.round(Math.sin(now/150)*9):0),y=40+bob;
+rect(x-34,158,68,5,"#a67f91");
 poly([[x-30,y+39],[x-36,y+13],[x-27,y-6],[x-9,y-18],[x+13,y-17],[x+33,y-2],[x+39,y+23],[x+35,y+66],[x+27,y+81],[x+16,y+78],[x-18,y+79],[x-31,y+67]],"#a9899f","#251a27",5);
 poly([[x-31,y+20],[x-22,y-1],[x-8,y-12],[x-9,y+8],[x-22,y+29],[x-25,y+62]],"#80657e","#3a2738",2);
 poly([[x+25,y-7],[x+38,y+15],[x+40,y+52],[x+28,y+73],[x+22,y+61],[x+29,y+27]],"#80657e","#3a2738",2);
