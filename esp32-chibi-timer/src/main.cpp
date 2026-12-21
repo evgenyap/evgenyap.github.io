@@ -1,6 +1,8 @@
 #include <Arduino.h>
 #include <Arduino_GFX_Library.h>
 #include <math.h>
+#include <stdio.h>
+#include <string.h>
 
 // LILYGO T-Display-S3, standard (non-touch) version.
 // Pin map and parallel display setup follow the official LilyGO example.
@@ -247,7 +249,7 @@ void updateTimer(uint32_t now) {
         remainingSeconds = (uint32_t)focusMinutes * 60UL;
         segmentSeconds = remainingSeconds;
         lastSecondTick = now;
-        say("Ready for another round?", 2200);
+        say("Another round?", 2200);
         setPose(POSE_RUN, 1300);
         nextGlanceAt = now + random(26000, 43000);
       }
@@ -406,7 +408,7 @@ void thickLine(int x1, int y1, int x2, int y2,
 void drawGirl(int baseX, int topY, Pose pose, uint32_t now) {
   int bob = (int)(sin((double)now / 270.0) * 2.0);
   int runShift = 0;
-  if (pose == POSE_RUN) runShift = (int)((now / 95UL) % 13UL) - 6;
+  if (pose == POSE_RUN) runShift = (int)(sin((double)now / 180.0) * 22.0);
   const int cx = baseX + runShift;
   const int headY = topY + 28 + bob;
   const int bodyY = topY + 60 + bob;
@@ -420,13 +422,15 @@ void drawGirl(int baseX, int topY, Pose pose, uint32_t now) {
 
   // Arms behind the sweater.
   if (pose == POSE_WAVE || pose == POSE_CHEER || pose == POSE_STRETCH) {
+    const int wave = (pose == POSE_WAVE) ? (int)(sin((double)now / 85.0) * 6.0)
+                    : (pose == POSE_CHEER) ? (int)(sin((double)now / 115.0) * 3.0) : 0;
     thickLine(cx - 14, bodyY + 8, cx - 31, bodyY - 12, C_SKIN, 6);
     thickLine(cx + 14, bodyY + 8,
-              cx + (pose == POSE_STRETCH ? 25 : 31),
-              bodyY - (pose == POSE_STRETCH ? 28 : 12), C_SKIN, 6);
+              cx + (pose == POSE_STRETCH ? 25 : 31) + wave,
+              bodyY - (pose == POSE_STRETCH ? 28 : 12) - wave, C_SKIN, 6);
     gfx->fillCircle(cx - 31, bodyY - 12, 4, C_SKIN);
-    gfx->fillCircle(cx + (pose == POSE_STRETCH ? 25 : 31),
-                    bodyY - (pose == POSE_STRETCH ? 28 : 12), 4, C_SKIN);
+    gfx->fillCircle(cx + (pose == POSE_STRETCH ? 25 : 31) + wave,
+                    bodyY - (pose == POSE_STRETCH ? 28 : 12) - wave, 4, C_SKIN);
   } else if (pose == POSE_STUDY || pose == POSE_LOOK) {
     thickLine(cx - 14, bodyY + 7, cx - 34, bodyY + 20, C_SKIN, 6);
     gfx->fillCircle(cx - 34, bodyY + 20, 4, C_SKIN);
@@ -507,8 +511,10 @@ void drawGirl(int baseX, int topY, Pose pose, uint32_t now) {
     gfx->drawLine(cx - 37, 131, cx - 21, 131, C_MINT);
     gfx->drawLine(cx - 15, 131, cx - 3, 131, C_PINK);
     gfx->drawLine(cx + 2, 131, cx + 12, 131, C_MINT);
-    // Stylus in her hand.
-    gfx->drawLine(cx - 33, bodyY + 20, cx - 23, bodyY + 8, C_INK);
+    // Stylus moves a little while she sketches.
+    const int penMove = (int)(sin((double)now / 145.0) * 3.0);
+    gfx->drawLine(cx - 33 + penMove, bodyY + 20,
+                  cx - 23 + penMove, bodyY + 8, C_INK);
   }
 
   // Resting mug and sparkle.
