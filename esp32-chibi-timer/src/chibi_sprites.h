@@ -5,8 +5,8 @@
 #include "esp32/rom/miniz.h"
 #include <string.h>
 
-// 10 sprite poses cropped from the user's preferred mauve-haired pixel-art reference.
-// Frames are 64x64 source pixels; a nearest-neighbour 2x pass renders them on the LCD.
+// 10 sprite poses cropped from the preferred mauve-haired pixel-art reference.
+// Frames are 64x64 source pixels; each frame is enlarged 2x on the LCD.
 static constexpr uint8_t CHIBI_FRAME_COUNT = 10;
 static constexpr uint8_t CHIBI_FRAME_W = 64;
 static constexpr uint8_t CHIBI_FRAME_H = 64;
