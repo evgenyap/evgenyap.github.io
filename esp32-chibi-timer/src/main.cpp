@@ -521,25 +521,25 @@ void setup() {
   Serial.begin(115200);
   randomSeed((uint32_t)micros());
 
-  C_BG = rgb(255, 245, 237);
-  C_CARD = rgb(255, 252, 248);
-  C_INK = rgb(67, 57, 65);
-  C_MUTED = rgb(155, 132, 133);
-  C_PINK = rgb(244, 160, 169);
-  C_PINK_DARK = rgb(207, 112, 133);
-  C_GOLD = rgb(250, 211, 125);
-  C_GOLD_DARK = rgb(200, 145, 71);
-  C_SKIN = rgb(255, 220, 195);
-  C_SKIN_SHADE = rgb(248, 177, 166);
-  C_HAIR = rgb(245, 202, 119);
-  C_HAIR_DARK = rgb(195, 139, 76);
-  C_GREEN = rgb(111, 178, 126);
-  C_GREEN_DARK = rgb(52, 115, 82);
-  C_CREAM = rgb(255, 239, 191);
-  C_WHITE = rgb(255, 255, 255);
-  C_MINT = rgb(180, 218, 198);
-  C_BLUE = rgb(113, 144, 177);
-  C_SHADOW = rgb(229, 198, 187);
+  C_BG = rgb(211, 171, 183);
+  C_CARD = rgb(126, 82, 103);
+  C_INK = rgb(255, 235, 231);
+  C_MUTED = rgb(226, 190, 200);
+  C_PINK = rgb(240, 145, 169);
+  C_PINK_DARK = rgb(115, 59, 83);
+  C_GOLD = rgb(246, 226, 228);
+  C_GOLD_DARK = rgb(104, 70, 83);
+  C_SKIN = rgb(250, 217, 208);
+  C_SKIN_SHADE = rgb(229, 157, 157);
+  C_HAIR = rgb(213, 185, 196);
+  C_HAIR_DARK = rgb(104, 70, 83);
+  C_GREEN = rgb(89, 155, 105);
+  C_GREEN_DARK = rgb(35, 80, 56);
+  C_CREAM = rgb(255, 240, 229);
+  C_WHITE = rgb(255, 250, 242);
+  C_MINT = rgb(184, 143, 158);
+  C_BLUE = rgb(93, 88, 123);
+  C_SHADOW = rgb(105, 75, 88);
 
   if (!gfx->begin()) {
     Serial.println("Display init failed");
