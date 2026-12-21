@@ -1,0 +1,24 @@
+name: ESP32 Chibi Timer Build
+
+on:
+  push:
+    paths:
+      - "esp32-chibi-timer/**"
+      - ".github/workflows/esp32-chibi-timer-build.yml"
+  pull_request:
+    paths:
+      - "esp32-chibi-timer/**"
+      - ".github/workflows/esp32-chibi-timer-build.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: Compile firmware
+        run: pio run -d esp32-chibi-timer
