@@ -45,12 +45,15 @@ const canvas=document.getElementById("screen"),ctx=canvas.getContext("2d");ctx.i
 // Load the ten-frame transparent PNG directly. No runtime decompression APIs needed.
 const chibiSpriteSheet = new Image();
 let chibiSpritesReady = false;
+let chibiSpritesFailed = false;
 chibiSpriteSheet.onload = () => {
   chibiSpritesReady = true;
+  chibiSpritesFailed = false;
   console.info("Chibi sprite sheet loaded:", chibiSpriteSheet.naturalWidth, chibiSpriteSheet.naturalHeight);
 };
 chibiSpriteSheet.onerror = (error) => {
   chibiSpritesReady = false;
+  chibiSpritesFailed = true;
   console.error("Could not load chibi sprite sheet:", error);
 };
 chibiSpriteSheet.src = "assets/chibi-sprite-sheet.png";
@@ -136,7 +139,16 @@ function update(now) {
   if (state === "paused" && pose !== "rest") setPose("rest");
 }
 function drawGirl(now){
-  if (!chibiSpritesReady || !chibiSpriteSheet) return;
+  if (!chibiSpritesReady || !chibiSpriteSheet) {
+    // Keep the screen informative instead of silently showing an empty room.
+    rect(194, 66, 122, 34, "#8b6278");
+    ctx.strokeStyle = "#eec7cd";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(194, 66, 122, 34);
+    text(chibiSpritesFailed ? "CHIBI LOAD ERROR" : "LOADING CHIBI...", 200, 80, 7, "#fff1ed");
+    text(chibiSpritesFailed ? "refresh the page" : "please wait ♡", 203, 91, 6, "#e2bec8");
+    return;
+  }
 
   // Frame order matches chibi_sprites.h and the ESP32 firmware:
   // 0 idle, 1 wave, 2 draw, 3/4 run, 5 look, 6 blink, 7 happy, 8 stretch, 9 rest.
